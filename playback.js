@@ -13,7 +13,7 @@ function playInline(video) {
   if (!video.dataset.src) return;
   if (!video.src) setVideoSource(video, video.dataset.src);
   if (video.dataset.poster && !video.poster) video.poster = video.dataset.poster;
-  if (reduced.matches || suspended.has(video) || $('viewer')?.open || document.hidden) return;
+  if (reduced.matches || suspended.has(video) || document.hidden) return;
   video.play().catch(() => {
     /* The native play control remains available. */
   });

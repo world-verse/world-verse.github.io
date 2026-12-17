@@ -34,11 +34,12 @@
     <link rel="icon" type="image/svg+xml" href="assets/mark.svg" />
     <link rel="preload" as="image" href="posters/wall.jpg?v=f4865a35df34" fetchpriority="high" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/dm-sans.woff2" />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="exhibit.css?v=0ee60ee97958" />
+    <link rel="stylesheet" href="style.css?v=e23229b6c6d8" />
+    <link rel="stylesheet" href="exhibit.css?v=38d85be4e8fd" />
+    <link rel="stylesheet" href="film.css?v=641d2808e9e7" />
     <script defer src="links.js"></script>
-    <script defer src="playback.js"></script>
-    <script defer src="app.js?v=6a7648403833"></script>
+    <script defer src="playback.js?v=8cf6a9bee5f5"></script>
+    <script defer src="app.js?v=9cd94c68a432"></script>
     <script defer src="assets/flights.js"></script>
     <script defer src="assets/flight-clips.js"></script>
     <script defer src="assets/scenes3d.js"></script>
@@ -52,8 +53,8 @@
     <script defer src="assets/film-views.js"></script>
     <script defer src="assets/initial-views.js"></script>
     <script defer src="maps.js"></script>
-    <script defer src="cameras.js"></script>
-    <script defer src="film.js"></script>
+    <script defer src="cameras.js?v=f5c207c675b8"></script>
+    <script defer src="film.js?v=96fe92a67d01"></script>
     <script defer src="citation.js"></script>
   </head>
   <body>
@@ -66,6 +67,11 @@
         />
       </symbol>
       <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4" /></symbol>
+      <symbol id="volume-off" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+      <symbol id="volume-on" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+      <symbol id="collapse" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></symbol>
+      <symbol id="chapter-grid" viewBox="0 0 24 24"><path d="M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z"/></symbol>
       <symbol id="left" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7" /></symbol>
       <symbol id="right" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7" /></symbol>
       <symbol id="result-turn" viewBox="0 0 47 46"><path stroke-width="3.5" d="M13 2.5 V15 Q13 24 22 24 H41 M32 15 L41 24 L32 33"/></symbol>
@@ -82,6 +88,7 @@
     <header id="topbar">
       <a href="#home" class="brand"><span class="word">W<i><span class="sr">o</span><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="244 82 196 144"><path fill="currentColor" d="M276.2 176.4 Q273 166.8 273 153.8 C273 111 300.5 82 342 82 C370 82 392.6 95.5 403 117.9 Q389.9 127 374 135.5 C369.6 120.4 358.9 111.2 342 111.2 C320 111.2 307.5 127 307.5 153.8 Q307.5 160.2 308.6 166 Q290 173 276.2 176.4 Z M293 206 Q310 201.8 327.6 194 Q334 196.5 342 196.5 C359 196.5 369.3 187 374 173 Q395.2 162.2 411 152 C411 196.7 383.6 225.7 342 225.7 Q312.5 225.7 293 206 Z"></path><path fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" d="M265.6 175.4 C248.3 189.6 247.4 196 258.4 196 C275.1 196 308 185.5 342 170.6 C382.6 152.8 418.6 130.2 429.9 115.6 C437.4 105.9 427.8 104.2 409.8 108.2"></path></svg></i>rld<span>Verse</span></span></a>
       <nav id="nav" aria-label="Page Sections">
+        <a href="#film">Film</a>
         <a href="#demos">Demos</a>
         <a href="#abstract">Abstract</a>
         <a href="#method">Method</a>
@@ -89,7 +96,7 @@
         <a href="#citation">Citation</a>
       </nav>
       <div class="nav-actions">
-        <button class="film-link" data-clip="film" aria-haspopup="dialog">
+        <button class="film-link" data-clip="film" aria-controls="film">
           <svg><use href="#play" /></svg>Watch Film <small>1:38</small>
         </button>
         <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle Navigation">
@@ -140,7 +147,35 @@
             <a data-link="youtube"><img src="assets/youtube.svg" alt="" />YouTube</a>
           </div>
         </div>
-        <a class="explore" href="#continuous">Scroll to Explore <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="explore" href="#film">Scroll to Explore <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </section>
+
+      <section id="film" aria-label="WorldVerse Film">
+        <div id="film-player" tabindex="0" aria-label="Film player" role="group">
+          <video id="film-video" playsinline muted preload="none" width="1920" height="1080"
+                 data-src="media/film.mp4?v=83063c3b1a10" data-poster="posters/film.jpg?v=b5e2265060dc"
+                 data-initial="posters/film-intro.jpg?v=ae8fc0790e07" aria-label="WorldVerse promotional film"></video>
+          <button id="film-start" aria-label="Play film"><svg aria-hidden="true"><use href="#play"/></svg></button>
+          <div id="film-tools">
+            <div class="film-track">
+              <input id="film-seek" type="range" min="0" max="97.766667" step="any" value="0" aria-label="Seek in film"/>
+            </div>
+            <div class="film-actions">
+              <button id="film-play" aria-label="Play"><svg aria-hidden="true"><use href="#play"/></svg></button>
+              <span id="film-time"><b>0:00</b><span> / 1:38</span></span>
+              <button id="film-menu" aria-controls="film-chapters" aria-expanded="false" aria-label="Chapters">
+                <svg aria-hidden="true"><use href="#chapter-grid"/></svg><span>Chapters</span>
+              </button>
+              <button id="film-demo">Explore Demo <svg aria-hidden="true"><use href="#right"/></svg></button>
+              <button id="film-sound" aria-label="Turn sound on">
+                <svg aria-hidden="true"><use href="#volume-off"/></svg><span>Sound On</span>
+              </button>
+              <button id="film-screen" aria-label="Full screen"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+            </div>
+          </div>
+          <div id="film-chapters" class="film-chapters" role="group" aria-label="Jump to a film chapter" hidden></div>
+          <p id="film-status" role="status"></p>
+        </div>
       </section>
 
 <div id="demos" class="dark">
@@ -547,16 +582,5 @@
       ></a>
     </footer>
 
-    <dialog id="viewer" aria-labelledby="viewer-title">
-      <div class="viewer-heading">
-        <h2 id="viewer-title"></h2>
-        <button id="film-demo" hidden>Explore Demo <svg aria-hidden="true"><use href="#right"/></svg></button>
-        <button id="close-viewer" class="circle" aria-label="Close Viewer" autofocus>
-          <svg><use href="#close" /></svg>
-        </button>
-      </div>
-      <div id="stage"></div>
-      <p id="viewer-caption"></p>
-    </dialog>
   </body>
 </html>

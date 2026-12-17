@@ -12,7 +12,7 @@ document.addEventListener('keydown', (e) => {
 });
 const links = all('#nav a');
 function updateNavigation() {
-  const solid = scrollY > $('home').offsetHeight - 76;
+  const solid = scrollY > 56;
   $('topbar').classList.toggle('solid', solid);
   const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 5;
   const active = bottom
@@ -35,57 +35,6 @@ for (const link of all('[data-link]')) {
     link.rel = 'noopener noreferrer';
   }
 }
-
-const viewer = $('viewer');
-function openViewer(title, content, width = 1320) {
-  menuOpen(false);
-  visibleVideos.forEach(pauseInline);
-  $('viewer-title').textContent = title;
-  $('viewer-caption').textContent = '';
-  $('stage').replaceChildren(content);
-  viewer.style.width = `min(92vw, ${width}px)`;
-  viewer.showModal();
-}
-function watchFilm(){
-  const video=document.createElement('video');
-  video.controls=true;
-  video.playsInline=true;
-  setVideoSource(video, 'media/film.mp4?v=83063c3b1a10');
-  video.poster='posters/film.jpg?v=b5e2265060dc';
-  video.setAttribute('aria-label','WorldVerse');
-  video.onerror=()=>{
-    if(viewer.open&&video.isConnected)$('viewer-caption').textContent='Unable to play the film.';
-  };
-  openViewer('WorldVerse',video);
-  setupFilm(video);
-  video.play().catch(()=>{});
-}
-$('close-viewer').onclick = () => viewer.close();
-viewer.onclick = (e) => {
-  if (
-    e.target === viewer &&
-    (e.clientX < viewer.getBoundingClientRect().left ||
-      e.clientX > viewer.getBoundingClientRect().right ||
-      e.clientY < viewer.getBoundingClientRect().top ||
-      e.clientY > viewer.getBoundingClientRect().bottom)
-  )
-    viewer.close();
-};
-viewer.addEventListener('close', () => {
-  if (viewer.open) return;
-  const video = viewer.querySelector('video');
-  if (video) {
-    video.pause();
-    video.removeAttribute('src');
-    video.load();
-  }
-  $('stage').replaceChildren();
-  viewer.classList.remove('film-mode');
-  $('film-demo').hidden = true;
-  $('film-demo').onclick = null;
-  visibleVideos.forEach(playInline);
-});
-for(const b of all('[data-clip="film"]'))b.onclick=watchFilm;
 
 // The counter writes a fixed-size SVG. Read just the three numbers from its
 // isolated document so the footer can use the site's font and responsive layout.

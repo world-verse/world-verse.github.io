@@ -953,54 +953,6 @@ footer > a:last-child {
 footer > a:last-child svg {
   transform: rotate(180deg);
 }
-dialog {
-  border: 0;
-  background: transparent;
-  color: #fff;
-  padding: 0;
-  width: min(91vw, 1380px);
-  max-width: none;
-  overflow: visible;
-}
-dialog::backdrop {
-  background: #050709f0;
-  backdrop-filter: blur(13px);
-}
-html:has(dialog[open]) {
-  overflow: hidden;
-}
-.viewer-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 0 0 14px;
-}
-.viewer-heading h2 {
-  font:
-    510 22px/1.2 DM,
-    Arial,
-    sans-serif;
-  letter-spacing: -0.03em;
-}
-#close-viewer {
-  width: 38px;
-  height: 38px;
-  flex: none;
-}
-#stage video {
-  max-height: 70vh;
-  max-height: 70dvh;
-  object-fit: contain;
-  margin: auto;
-  border-radius: 6px;
-}
-#viewer-caption {
-  color: #cbcaca;
-  font-size: 15px;
-  margin-top: 16px;
-  max-width: 940px;
-}
 @media (max-width: 1100px) {
   :root {
     --pad: 3vw;
@@ -1158,6 +1110,10 @@ html:has(dialog[open]) {
     display: grid;
     position: absolute;
     inset: 100% 0 auto;
+    justify-self: stretch;
+    max-height: calc(100dvh - 66px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: #0e1011f7;
     padding: 8px var(--pad) 28px;
     gap: 0;
@@ -1169,6 +1125,9 @@ html:has(dialog[open]) {
   }
   nav a:after {
     display: none;
+  }
+  nav a[aria-current] {
+    color: var(--hot);
   }
   .hero-copy {
     transform: translateY(-5vh);
@@ -1279,12 +1238,6 @@ html:has(dialog[open]) {
   pre {
     font-size: 12px;
     padding: 16px;
-  }
-  .viewer-heading h2 {
-    font-size: 18px;
-  }
-  #viewer-caption {
-    font-size: 13px;
   }
 }
 @media (max-width: 560px) {

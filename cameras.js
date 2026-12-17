@@ -177,7 +177,8 @@ function movingMap(id,playerId,initial){
     for(const x of xs)for(const y of ys)for(const z of zs)framing.push([x,y,z]);
     map.reset(filmView(key));
   }
-  nearby($(id),()=>{if(!key)change(initial)},115);
+  // Don't fetch the first model just because the film is visible on a phone.
+  nearby($(id),()=>{if(!key)change(initial)},id==='path-map' ? 0 : 115);
   return change;
 }
 const singleScene=movingMap('path-map','path-video','c04');
