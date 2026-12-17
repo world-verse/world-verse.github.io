@@ -50,8 +50,8 @@ function watchFilm(){
   const video=document.createElement('video');
   video.controls=true;
   video.playsInline=true;
-  setVideoSource(video, 'media/film.mp4');
-  video.poster='posters/film.jpg';
+  setVideoSource(video, 'media/film.mp4?v=83063c3b1a10');
+  video.poster='posters/film.jpg?v=b5e2265060dc';
   video.setAttribute('aria-label','WorldVerse');
   video.onerror=()=>{
     if(viewer.open&&video.isConnected)$('viewer-caption').textContent='Unable to play the film.';
