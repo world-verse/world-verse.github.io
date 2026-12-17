@@ -1,0 +1,18 @@
+// Empty links return to the canonical project homepage.
+const resources = {
+  arxiv: '',
+  pdf: '',
+  github: '',
+  huggingface: '',
+  modelscope: '',
+  bilibili: '',
+  youtube: '',
+};
+
+// The public site loads videos and scene data from Hugging Face. An empty base uses local files.
+const assetRoot = 'https://huggingface.co/datasets/Yuppie1204/WorldVerse-Demo/resolve/main/';
+function setVideoSource(video, path) {
+  // Comparison canvases need origin-clean video frames, including after a CDN redirect.
+  if (assetRoot) video.crossOrigin = 'anonymous';
+  video.src = assetRoot + path;
+}

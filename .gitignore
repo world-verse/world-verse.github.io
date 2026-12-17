@@ -1,0 +1,6 @@
+*.pdf
+*.mp4
+*-space.js
+/film/
+*.zip
+.DS_Store
