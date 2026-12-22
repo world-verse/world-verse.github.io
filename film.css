@@ -134,7 +134,7 @@
 }
 @media(orientation:portrait){
   #film{position:relative;isolation:isolate;overflow:clip}
-  #film::before{
+  #film.has-poster::before{
     content:"";position:absolute;z-index:-1;inset:10% -12%;
     background:url(posters/film-intro.jpg?v=ae8fc0790e07) 66% center/cover;opacity:.17;
     filter:blur(52px);pointer-events:none;

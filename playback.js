@@ -4,6 +4,14 @@ const all = (selector, el = document) => [...el.querySelectorAll(selector)];
 const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const pressed = (box, index) =>
   all('button', box).forEach((b, i) => b.setAttribute('aria-pressed', i === index));
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+function chapterTitle(id,film=false){
+  const heading=$(id).querySelector('h2');
+  const input=heading.querySelector('.demo-input');
+  // The film groups all four priors and uses the same short title for both sparse chapters.
+  const first=film ? (id==='priors'?'3D Priors':input.firstChild.textContent.trim()) : input.textContent.trim();
+  return [first,heading.querySelector('.demo-output').textContent.trim()];
+}
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // Loading a clip is deferred until the corresponding section is visible.
 const visibleVideos = new Set();
@@ -38,17 +46,6 @@ const observer = new IntersectionObserver(
   },
   { threshold: [0, 0.35] },
 );
-for (const video of all('video.autoplay')) {
-  video.addEventListener('pause', () => {
-    if (!automatic.delete(video) && video.readyState > 0) suspended.add(video);
-  });
-  video.addEventListener('play', () => suspended.delete(video));
-  observer.observe(video);
-}
-document.addEventListener('visibilitychange', () =>
-  visibleVideos.forEach(document.hidden ? pauseInline : playInline),
-);
-
 const timelines = {};
 const pad = (i,n=3) => String(i).padStart(n,'0');
 function timeline(id,count) {

@@ -1,4 +1,15 @@
 'use strict';
+for (const video of all('video.autoplay')) {
+  video.addEventListener('pause', () => {
+    if (!automatic.delete(video) && video.readyState > 0) suspended.add(video);
+  });
+  video.addEventListener('play', () => suspended.delete(video));
+  observer.observe(video);
+}
+document.addEventListener('visibilitychange', () =>
+  visibleVideos.forEach(document.hidden ? pauseInline : playInline),
+);
+
 const targetKeys = ['T04','T01','T06','T05'];
 const priors = ['optimized_gs','colmap','vggt_omega','splatanything'];
 const scenesByPath = [
@@ -60,13 +71,6 @@ for(const slider of all('.split-range')){
 }
 const chapterLinks=all('.chapter-list a');
 const panels=chapterLinks.map(a=>$(a.hash.slice(1)));
-function chapterTitle(id,film=false){
-  const heading=$(id).querySelector('h2');
-  const input=heading.querySelector('.demo-input');
-  // The film groups all four priors and uses the same short title for both sparse chapters.
-  const first=film ? (id==='priors'?'3D Priors':input.firstChild.textContent.trim()) : input.textContent.trim();
-  return [first,heading.querySelector('.demo-output').textContent.trim()];
-}
 function titleRailLink(link){
   const [input,output]=chapterTitle(link.hash.slice(1));
   link.setAttribute('aria-label',input+' → '+output);

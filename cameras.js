@@ -122,7 +122,7 @@ async function chooseObject(i){
   orbitMap.reset(filmView(key));
 }
 bindTabs('objects',chooseObject);
-nearby($('orbit'),()=>{if(!objectKey)chooseObject(0)},115);
+nearby($('orbit'),()=>{if(!objectKey)chooseObject(0)},0,.25);
 
 function movingMap(id,playerId,initial){
   const timeline=timelines[playerId], video=$(playerId);
@@ -178,7 +178,7 @@ function movingMap(id,playerId,initial){
     map.reset(filmView(key));
   }
   // Don't fetch the first model just because the film is visible on a phone.
-  nearby($(id),()=>{if(!key)change(initial)},id==='path-map' ? 0 : 115);
+  nearby($(id),()=>{if(!key)change(initial)},0,.30);
   return change;
 }
 const singleScene=movingMap('path-map','path-video','c04');
@@ -319,7 +319,7 @@ function stageMap(id,data,refs,videoId,select){
     source=result;
     map.refresh();
   }
-  nearby(area,load);
+  nearby(area,load,0,.25);
   canvas.addEventListener('pointerenter',load);
   for(const r of refs)r.addEventListener('load',map.draw);
   function draw(i=current){
@@ -482,7 +482,10 @@ function motionView(id,key,offset){
       map.reset(filmView(key),kitchenPose);
     }else map.reset(filmView(key));
   }
-  nearby(canvas,load,115);
+  // Both kitchen orbits belong to one clip. Do not fetch the hidden Paint
+  // reconstruction until that clip is selected (and vice versa).
+  if(drive)nearby(canvas,load,0,.25);
+  else map.start=()=>{if(!viewer)load()};
   return map;
 }
 const driveView=motionView('rig-map','drive1',0);
@@ -497,7 +500,11 @@ const freezeCases=frozenClips.map(clip=>({
     return {...segment,area:$(id).parentElement,map:motionView(id,segment.model,segment.start)};
   })
 }));
-let activeClip,activeOrbit;
+let activeClip,activeOrbit,freezeVisible=false;
+function loadActiveOrbits(){
+  if(freezeVisible)for(const orbit of activeClip.orbits)orbit.map.start();
+}
+nearby($('action-video'),()=>{freezeVisible=true;loadActiveOrbits()},0,.25);
 function markFreezes(clip){
   for(const element of all('.freeze-range,.cue',freezeScrub))element.remove();
   const fraction=i=>i/(clip.frames-1);
@@ -540,6 +547,7 @@ function chooseAction(i){
   activeClip=freezeCases[i];
   const {key,frames,segments}=activeClip;
   markFreezes(activeClip);
+  loadActiveOrbits();
   actionTime.setTiming(segments);
   actionTime.setClip(key,'posters/'+key+'.jpg',frames);
   $('action-video').setAttribute('aria-label',i?'Paint, Frozen Moment':'Kitchen, Two Frozen Moments');
@@ -555,15 +563,23 @@ timelines['memory-video'].update=i=>{
 
 // Preload compressed data and frustum textures. Only the active viewers allocate
 // GPU buffers. Background jobs share the interactive loader and its retry path.
-const chapterModels={
-  continuous:scenesByPath.map(([key])=>key),
-  'routes-demo':all('#routes [data-route]').map(b=>b.dataset.route),
-  sparse:['garden'],flights:[],angles:orbitKeys,drive:['drive1'],
-  bullet:Object.keys(freezeIds),priors,
-  classroom:['room'],long:['room'],memory:['room'],traverse:['portal']
+// The visible viewer owns the foreground request. Limit speculative work to one
+// scene, and let fetchModel share it with a subsequent click on the same case.
+const tabModels={
+  paths:scenesByPath.map(([key])=>key),
+  routes:all('#routes [data-route]').map(button=>button.dataset.route),
+  objects:orbitKeys, methods:priors, actions:['bt6','bt3']
 };
-const preloads=new Map();
-let preloadQueue=[];
+const firstModels={
+  'routes-demo':'c06', sparse:'garden', angles:orbitKeys[0], drive:'drive1',
+  bullet:'bt6', priors:priors[0], classroom:'room', long:'room', memory:'room', traverse:'portal'
+};
+const pointerCanHover=matchMedia('(hover: hover) and (pointer: fine)');
+function allowPrefetch(){
+  const network=navigator.connection;
+  return !document.hidden && !network?.saveData && !['slow-2g','2g','3g'].includes(network?.effectiveType);
+}
+
 function warmTextures(key,model){
   const jpg=name=>warmPicture('posters/'+name+'.jpg');
   if(orbitKeys.includes(key)){
@@ -579,44 +595,70 @@ function warmTextures(key,model){
     all('#landmarks img').forEach(img=>img.loading='eager');
   }else jpg(key+'-input');
 }
-function pumpPreloads(){
-  while(preloadQueue.length&&preloads.size<2){
-    const key=preloadQueue.shift();
-    if(preloads.has(key))continue;
-    const task=new AbortController();
-    preloads.set(key,task);
-    fetchModel(key,task.signal,()=>{},'low').then(model=>{
-      if(!task.signal.aborted)warmTextures(key,model);
-    }).catch(error=>{
-      // Failure is not sticky. A foreground load retries through the normal UI.
-      if(!task.signal.aborted)console.warn('Could not preload',key,error);
-    }).finally(()=>{
-      if(preloads.get(key)===task)preloads.delete(key);
-      pumpPreloads();
+let speculative, hoverTimer, idleTimer, idleRequest;
+function cancelWarmup(){
+  clearTimeout(hoverTimer);
+  clearTimeout(idleTimer);
+  if(idleRequest!=null)window.cancelIdleCallback(idleRequest);
+  speculative?.abort();
+  speculative=null;
+}
+async function warmScene(key,priority){
+  if(!allowPrefetch()||!key||gsDownloads.has(key))return;
+  const task=speculative=new AbortController();
+  try{
+    const model=await fetchModel(key,task.signal,()=>{},priority);
+    if(!task.signal.aborted)warmTextures(key,model);
+  }catch(error){
+    if(!task.signal.aborted)console.warn('Could not preload',key,error);
+  }finally{
+    if(task===speculative)speculative=null;
+  }
+}
+for(const [id,keys] of Object.entries(tabModels)){
+  for(const [index,button] of all('button',$(id)).entries()){
+    button.addEventListener('pointerenter',event=>{
+      if(event.pointerType==='touch'||!allowPrefetch())return;
+      cancelWarmup();
+      if(button.getAttribute('aria-pressed')!=='true'){
+        hoverTimer=setTimeout(()=>warmScene(keys[index],'auto'),160);
+      }
     });
+    button.addEventListener('pointerleave',cancelWarmup);
+    // The real viewer has subscribed by the time the click bubbles.
+    button.addEventListener('click',cancelWarmup);
   }
 }
-function preloadChapters(){
-  const ids=activeDemo<0?[]:panels.slice(activeDemo,activeDemo+2).map(section=>section.id);
-  const wanted=new Set(ids.flatMap(id=>chapterModels[id]));
-  for(const [key,task] of preloads){
-    if(wanted.has(key))continue;
-    task.abort();
-    preloads.delete(key);
-  }
-  preloadQueue=[...wanted].filter(key=>!preloads.has(key));
-  // Flight poses are inline. Only their reference textures need a request.
-  if(ids.includes('flights'))for(const item of flights){
-    item.refs.forEach((_,j)=>warmPicture('posters/'+item.id+'-'+j+'.webp'));
-  }
-  pumpPreloads();
+
+// Only anticipate the next chapter after moving through the current one.
+// A direct link or a pause at the start of a chapter should load just that case.
+function considerNext(){
+  clearTimeout(idleTimer);
+  if(idleRequest!=null)window.cancelIdleCallback(idleRequest);
+  if(activeDemo<0||!pointerCanHover.matches||!allowPrefetch()||speculative)return;
+  const current=panels[activeDemo], next=panels[activeDemo+1];
+  if(!next||!firstModels[next.id])return;
+  idleTimer=setTimeout(()=>{
+    const run=()=>{
+      idleRequest=null;
+      if(panels[activeDemo]!==current||speculative||current.getBoundingClientRect().top>-60)return;
+      const top=next.getBoundingClientRect().top;
+      if(top>innerHeight+220||top<innerHeight*.6||current.querySelector('[aria-busy="true"]'))return;
+      const video=current.querySelector('video');
+      if(video&&!video.paused&&video.readyState<3)return;
+      warmScene(firstModels[next.id],'low');
+    };
+    if(window.requestIdleCallback)idleRequest=requestIdleCallback(run);
+    else run();
+  },650);
 }
-document.addEventListener('demochange',preloadChapters);
-preloadChapters();
+document.addEventListener('demochange',cancelWarmup);
+document.addEventListener('visibilitychange',cancelWarmup);
+window.addEventListener('scroll',considerNext,{passive:true});
 
 // Direct links to the same case work for the remaining chapter tabs too.
 const linkedCase={
-  '#routes-demo':['routes',chapterModels['routes-demo']],
+  '#routes-demo':['routes',tabModels.routes],
   '#angles':['objects',orbitKeys],
   '#bullet':['actions',['bt6','bt3']],
   '#priors':['methods',priors]

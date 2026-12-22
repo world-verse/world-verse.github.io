@@ -3,7 +3,6 @@
 const amber = '#ff9d56',
   green = '#5ee6ad';
 const point = (p) => [p[3], p[7], p[11]];
-const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const range = (vals) => [Math.min(...vals), Math.max(...vals)];
 const dot3 = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 // Film observers use absolute yaw and pitch in radians. Zoom accounts for the
@@ -264,10 +263,10 @@ for(const [i,{id,title,shot}] of flightClips.entries()){
 chooseFlight(0);
 nearby($('flight-map'),()=>{flightVisible=true;loadFlightRefs()});
 
-function nearby(element,callback,margin=350){
+function nearby(element,callback,margin=350,threshold=0){
   const observer=new IntersectionObserver(([e])=>{
-    if(e.isIntersecting){observer.disconnect();callback()}
-  },{rootMargin:margin+'px'});
+    if(e.isIntersecting && e.intersectionRatio>=threshold){observer.disconnect();callback()}
+  },{rootMargin:margin+'px',threshold});
   observer.observe(element);
 }
 const warmPictures=new Map();

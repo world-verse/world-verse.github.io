@@ -63,3 +63,38 @@ if(location.hostname==='world-verse.github.io' && /^\/(index\.html)?$/.test(loca
   pageViews.title='Local Preview Visits Only';
   displayVisits(pageViews.dataset.previewCounts.split(',').map(Number));
 }
+
+// These classic scripts share declarations. Fetch them together, preserving execution
+// order and support for offline file:// previews without blocking the cover or film.
+const demoArea = $('demos');
+let demoLoad;
+function loadDemos() {
+  if (demoLoad) return demoLoad;
+  demoObserver.disconnect();
+  const files = $('demo-scripts').content.querySelectorAll('script');
+  demoArea.setAttribute('aria-busy', 'true');
+  demoLoad = Promise.all(Array.from(files, file => new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.async = false;
+    script.src = file.getAttribute('src');
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('Failed to load ' + script.src));
+    document.head.append(script);
+  }))).then(() => true).catch(error => {
+    console.warn('Demo scripts unavailable', error);
+    const retry = document.createElement('button');
+    retry.className = 'outline-link';
+    retry.textContent = 'Reload demos';
+    retry.onclick = () => location.reload();
+    demoArea.prepend(retry);
+    return false;
+  }).finally(() => demoArea.removeAttribute('aria-busy'));
+  return demoLoad;
+}
+
+const demoObserver = new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting)) loadDemos();
+}, {rootMargin:'0px 0px -1px 0px'});
+demoObserver.observe(demoArea);
+$('nav').querySelector('a[href="#demos"]').addEventListener('click', loadDemos);
+if (location.hash && demoArea.contains($(location.hash.slice(1)))) loadDemos();

@@ -1,6 +1,6 @@
 'use strict';
 
-// WorldVerse-Kitchen-Hold-1080p uses zero-based 60 fps frames. Keep the
+// WorldVerse-Q4-Stable-1080p uses zero-based 60 fps frames. Keep the
 // chapter rail and progress ticks on the same cuts, grouped by demo.
 const filmFPS = 60;
 const filmChapters = [
@@ -86,15 +86,14 @@ function setupFilm() {
     video.preload = 'metadata';
     setVideoSource(video, video.dataset.src);
   }
-  // Warm the first scene only after the cover loads. Never contest a demo deep link.
-  video.poster = video.dataset.initial;
-  window.addEventListener('load', () => {
-    if (!started && !saveData && !reduced.matches && !document.hidden &&
-        ['','#home','#film'].includes(location.hash) && scrollY < section.offsetTop) {
-      prepare();
-      video.currentTime = start;
+  // Setting currentTime on the cover made the browser pull video ranges before a scroll.
+  function warmFilm() {
+    if (!section.classList.contains('has-poster')) {
+      section.classList.add('has-poster');
+      if (!video.poster) video.poster = video.dataset.initial;
     }
-  }, {once:true});
+    if (!started && !saveData && !reduced.matches && !document.hidden && !video.src) prepare();
+  }
 
   function setIcon(button, id, label) {
     button.querySelector('use').setAttribute('href','#' + id);
@@ -201,7 +200,22 @@ function setupFilm() {
     resume = false;
     status.textContent = 'Film unavailable. Press play to retry.';
   });
-  video.addEventListener('playing', () => { status.textContent = ''; });
+  // Leave the matching poster visible and signal only a sustained stall.
+  let bufferingTimer;
+  video.addEventListener('waiting', () => {
+    clearTimeout(bufferingTimer);
+    bufferingTimer = setTimeout(() => {
+      if (!video.paused && !video.error && video.readyState < 3 && !status.textContent) {
+        status.textContent = 'Loading film…';
+      }
+    }, 1000);
+  });
+  for (const event of ['playing', 'pause', 'error', 'ended']) {
+    video.addEventListener(event, () => {
+      clearTimeout(bufferingTimer);
+      if (event === 'playing' || status.textContent === 'Loading film…') status.textContent = '';
+    });
+  }
   seek.oninput = () => {
     const t = +seek.value;
     prepare();
@@ -302,19 +316,23 @@ function setupFilm() {
   function layout() {
     refresh = 0;
     const rect = video.getBoundingClientRect();
+    const bounds = section.getBoundingClientRect();
     const revealRatio = clamp((innerHeight - rect.top) / (.53 * innerHeight), 0, 1);
     const home = $('home');
-    const fade = clamp((innerHeight - section.getBoundingClientRect().top) / innerHeight, 0, 1);
+    const fade = clamp((innerHeight - bounds.top) / innerHeight, 0, 1);
     home.style.setProperty('--cover-fade', fade * .83);
     player.style.setProperty('--film-reveal', .5 + .5 * revealRatio);
     const visible = Math.min(rect.bottom,innerHeight) - Math.max(rect.top,66);
     const enough = visible >= rect.height * (inView ? .30 : .56);
     const show = !document.hidden && (full() || enough);
+    if (show || (scrollY > 0 && bounds.top >= 0 && bounds.top < innerHeight)) warmFilm();
     if (show && arrivalTimer) { clearTimeout(arrivalTimer); arrivalTimer = 0; }
     if (inView === show && !(document.hidden && !video.paused)) return;
     inView = show;
     if (!show) {
       video.pause();
+      // Let the browser stop buffering offscreen without losing the playback position.
+      video.preload = 'none';
       chapters(false);
     } else if (resume && video.paused) begin();
     else if (!started && !reduced.matches && !saveData) begin(start);
@@ -368,7 +386,21 @@ function setupFilm() {
     video.pause();
     chapters(false);
     if (document.fullscreenElement === player) await document.exitFullscreen();
-    exploreScene(id, offset);
+    jump.disabled = true;
+    const prompt = setTimeout(() => {
+      if (video.paused && inView) status.textContent = 'Loading demo…';
+    }, 200);
+    try {
+      const ready = await loadDemos();
+      // A second action while the scripts are in flight takes precedence.
+      if (!video.paused || !inView) return;
+      if (ready) exploreScene(id, offset);
+      else status.textContent = 'Demos unavailable. Reload the page to retry.';
+    } finally {
+      clearTimeout(prompt);
+      if (status.textContent === 'Loading demo…') status.textContent = '';
+      jump.disabled = false;
+    }
   };
   volume();
   layout();

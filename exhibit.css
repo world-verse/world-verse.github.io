@@ -21,7 +21,7 @@
 .word svg{position:absolute;left:-.075em;top:0;height:100%;width:.74045em}
 .word>span{color:var(--hot);margin-left:.034em}
 .film-link small{font-size:14px;color:#595651;padding-left:10px;border-left:1px solid #0003}
-#home:before{content:"";inset:0;z-index:-2;position:absolute;background:linear-gradient(#04080dea,transparent 20%,transparent 77%,#04080dec),radial-gradient(ellipse 60% 59%,#04090ffb 6%,#04090ff2 38%,#04090fbf 60%,#04090f3a 90%),url(posters/wall.jpg?v=f4865a35df34) center/cover}
+#home:before{content:"";inset:0;z-index:-2;position:absolute;background:linear-gradient(#04080dea,transparent 20%,transparent 77%,#04080dec),radial-gradient(ellipse 60% 59%,#04090ffb 6%,#04090ff2 38%,#04090fbf 60%,#04090f3a 90%),url(posters/wall.webp?v=21514cfbb512) center/cover}
 .orbits{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
 .title-block{text-align:center;font-size:clamp(100px,min(10.45vw,17svh),200px);text-shadow:0 3px 20px #070b10;position:relative}
 .title-block .word{font-size:1em;font-weight:550;line-height:.94}
@@ -89,7 +89,7 @@
 @media(max-width:760px){
  .brand .word{font-size:clamp(17px,5vw,22px)}
  .film-link small{display:none}
- #home:before{background:linear-gradient(#04090fd1,transparent 22%,transparent 80%,#040910de),radial-gradient(ellipse 83% 52%,#04090ffa 10%,#04090fe5 43%,#04090fa3 64%,#05090f25 91%),#060b1015}.mosaic{display:grid;grid-template-rows:repeat(8,1fr);width:100%;position:absolute;inset:0;z-index:-3}.mosaic div{background-image:url(posters/wall.jpg?v=f4865a35df34);background-size:auto 500%;background-repeat:no-repeat;box-shadow:inset 0 1.5px 0 #080b0e}
+ #home:before{background:linear-gradient(#04090fd1,transparent 22%,transparent 80%,#040910de),radial-gradient(ellipse 83% 52%,#04090ffa 10%,#04090fe5 43%,#04090fa3 64%,#05090f25 91%),#060b1015}.mosaic{display:grid;grid-template-rows:repeat(8,1fr);width:100%;position:absolute;inset:0;z-index:-3}.mosaic div{background-image:url(posters/wall-mobile.webp?v=e9243d983812);background-size:auto 500%;background-repeat:no-repeat;box-shadow:inset 0 1.5px 0 #080b0e}
  .orbits{width:185%;height:64%;left:-42.5%;top:16%}
  .title-block{font-size:min(17.3vw,106px)}.title-block .subtitle{font-size:min(5.15vw,29px);line-height:1.26;margin-top:.78em}.subtitle span{display:block}
  .credits{margin-top:clamp(18px,3svh,28px)}
@@ -169,7 +169,7 @@
  .resources{gap:5px}
  .resources :is(a,button){padding-inline:5px}
 }
-html:has(#demos:target,.exhibit:target,.research:target,#rankrope:target){scroll-behavior:auto}
+html:has(#home:target,#film:target,#demos:target,.exhibit:target,.research:target,#rankrope:target){scroll-behavior:auto}
 /* The rail stays within the demos. The bar is small but its whole row is clickable. */
 main{--rail:clamp(48px,5.5vw,86px)}
 #demos{position:relative;color:var(--cream);--line:#222b30;--panel:#11191e}
