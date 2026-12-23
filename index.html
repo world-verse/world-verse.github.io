@@ -183,7 +183,7 @@
               <span>Yuxue Yang<sup>1&nbsp;*</sup></span> <span>Chenjie Cao<sup>2&nbsp;*&nbsp;§</sup></span>
               <span>Yisu Zhang<sup>2</sup></span> <span>Xuhui Zuo<sup>2</sup></span>
               <span>Yuyang Yin<sup>2</sup></span> <span>Junta Wu<sup>2</sup></span>
-              <span>Lue Fan<sup>1</sup></span> <span>Chunchao Guo<sup>2&nbsp;†</sup></span>
+              <span>Lue Fan<sup>1&nbsp;†</sup></span> <span>Chunchao Guo<sup>2&nbsp;†</sup></span>
               <span>Tengfei Wang<sup>2&nbsp;†</sup></span> <span>Zhaoxiang Zhang<sup>1&nbsp;†</sup></span>
             </div>
             <p class="affiliations">
@@ -524,9 +524,9 @@
         <div class="heading"><h2>Abstract</h2></div>
         <div class="abstract-content">
           <div class="paper-text">
-            <p>Generative world modeling transforms limited observations into a coherent 3D world for on-demand traversal across sparse views, continuous trajectories, and multiple routes. View-based models synthesize separated views without guaranteeing trajectory smoothness, whereas trajectory-based video models waste computation on sparse-view transition frames and weaken consistency across routes and revisits.</p>
-            <p>We introduce <strong>WorldVerse</strong>, a versatile world model on a pretrained video diffusion backbone that unifies precise camera control, flexible view organization, and consistent cross-view synthesis through three complementary designs. First, frame-wise VAE latents and bidirectional joint attention decouple views from sequential clips to compose discrete, continuous, and hybrid layouts in one pass. Second, Rank-Based Rotary Positional Encoding (RankRoPE) replaces frame indices with pose ranks for trajectory smoothness, input-order permutation invariance, and spatial memory across revisits. Third, unified 3D rendering guidance injects point-cloud or 3D Gaussian Splatting (3DGS) priors, paired with Plücker rays and camera-only training to preserve generative priors across unobserved and corrupted regions.</p>
-            <p>Moreover, we adapt WorldVerse into a 4-step autoregressive variant for streaming, long-horizon exploration. Extensive experiments demonstrate that WorldVerse excels in single-image world exploration with precise camera control and persistent spatial memory, sparse-view novel view synthesis, and sparse-view 3DGS enhancement.</p>
+            <p>Generative world modeling transforms limited observations into a coherent 3D world for traversal across sparse views, continuous trajectories, and multiple routes. View-based models synthesize separated views without guaranteeing trajectory smoothness, whereas trajectory-based video models waste computation on transition frames and weaken consistency across routes and revisits.</p>
+            <p>We introduce <strong>WorldVerse</strong>, a versatile video-diffusion world model unifying precise camera control, flexible view organization, and consistent cross-view synthesis through three designs. First, frame-wise VAE latents and bidirectional joint attention decouple views from sequential clips to compose discrete, continuous, and hybrid layouts in one pass. Second, Rank-Based Rotary Positional Encoding (RankRoPE) replaces frame indices with pose ranks for trajectory smoothness, permutation invariance, and spatial memory across revisits. Third, unified 3D rendering guidance injects point-cloud or 3D Gaussian Splatting (3DGS) priors alongside Plücker rays and camera-only training to preserve generative priors across unobserved and corrupted regions.</p>
+            <p>We further adapt WorldVerse into a 4-step autoregressive variant for streaming, long-horizon exploration. Experiments show that WorldVerse excels in single-image exploration with precise camera control and spatial memory, sparse-view novel view synthesis, and 3DGS enhancement.</p>
           </div>
           <figure>
             <div class="paper-image" id="teaser">
