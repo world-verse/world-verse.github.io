@@ -2,11 +2,11 @@
 const resources = {
   arxiv: '',
   pdf: 'assets/WorldVerse.pdf',
-  github: '',
+  github: 'https://github.com/YuxueYang1204/WorldVerse',
   huggingface: '',
   modelscope: '',
-  bilibili: '',
-  youtube: '',
+  bilibili: 'https://www.bilibili.com/video/BV1puUXzoEcJ',
+  youtube: 'https://youtu.be/TS6JEPuj6jw',
 };
 
 // The public site loads videos and scene data from Hugging Face. An empty base uses local files.

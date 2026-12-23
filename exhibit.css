@@ -539,17 +539,20 @@ footer .word{color:var(--ink)}
 .paper-image{display:block;width:100%;padding:clamp(6px,1vw,15px);background:white;border-radius:10px}
 .paper-image img{width:100%;height:auto}
 #method p{color:#e6e8e9}
-.framework-part h3{margin-bottom:22px}
-.framework-part .paper-text{margin-bottom:28px}
+#method h3{line-height:1.1}
+.framework-part h3{margin-bottom:16px}
+.framework-part .paper-text{margin-bottom:24px}
 #rankrope{
  display:grid;gap:clamp(28px,3.7vw,54px);grid-template-columns:minmax(0,.94fr) minmax(0,1fr);align-items:start;
- margin-top:clamp(48px,6vw,82px);padding-top:clamp(44px,5vw,72px);border-top:1px solid var(--line)
+ --divider-gap:clamp(32px,3.5vw,48px);
+ margin-top:var(--divider-gap);padding-top:var(--divider-gap);border-top:1px solid var(--line)
 }
-#rankrope h3{line-height:1}
-#abstract{container-type:inline-size}
+#rankrope h3+p{margin-top:16px}
+#abstract,#method .wrap{container-type:inline-size}
 @media(min-width:1000px){
  #abstract{padding-block:clamp(42px,calc(50svh - 398px),92px)}
- #abstract .heading{margin-bottom:28px}
+ #method{padding-block:clamp(56px,5vw,76px)}
+ #abstract .heading,#method .heading{margin-bottom:28px}
 }
 #abstract .paper-image{padding:0;overflow:hidden}
 #abstract figure{margin-top:26px}
@@ -567,15 +570,14 @@ footer .word{color:var(--ink)}
  .abstract-content{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4cqw;
  }
- #abstract .paper-text,#abstract figure{
-  display:flex;flex-direction:column;justify-content:space-between;margin:0
- }
- #abstract p{font-size:clamp(14px,1.43cqw,17px);line-height:1.55}
- #abstract .paper-text p+p{margin-top:.88em}
+ #abstract p{font-size:max(14px,1.49cqw);line-height:1.55}
+ #method p{font-size:max(16px,1.49cqw);line-height:1.55}
+ #abstract .paper-text p+p,#method .paper-text p+p{margin-top:.88em}
+ /* Let the text set the row height and fit the uncropped figure above its caption. */
+ #abstract figure{display:flex;flex-direction:column;margin:0}
+ #abstract .paper-image{contain:size;flex:1;min-height:35cqw;max-height:calc(48cqw * 2117 / 2400)}
+ #abstract .paper-image img{height:100%;object-fit:contain}
  #abstract figcaption{font-size:clamp(14px,1.34cqw,16px);line-height:1.55}
-}
-@container (min-width:865px) and (max-width:970px){
- #abstract p{line-height:1.48}
 }
 @container (min-width:865px) and (max-width:910px){
  #abstract figcaption{font-size:14.75px}
