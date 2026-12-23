@@ -1,7 +1,7 @@
 // Empty links return to the canonical project homepage.
 const resources = {
   arxiv: '',
-  pdf: '',
+  pdf: 'assets/WorldVerse.pdf',
   github: '',
   huggingface: '',
   modelscope: '',

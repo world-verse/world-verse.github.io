@@ -1,4 +1,5 @@
 *.pdf
+!/assets/WorldVerse.pdf
 *.mp4
 *-space.js
 /film/
