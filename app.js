@@ -1,4 +1,17 @@
 'use strict';
+// Keep the planet and letters at the same scale when the device font is wider.
+// Transforms leave the measured layout widths unchanged, including after rotation.
+if (window.ResizeObserver) {
+  const heading = $('project-name');
+  const word = heading.querySelector('.word');
+  const fitTitle = new ResizeObserver(() => {
+    const scale = Math.min(1, heading.clientWidth / Math.max(1, word.offsetWidth));
+    word.style.setProperty('--word-fit', scale);
+  });
+  fitTitle.observe(heading);
+  fitTitle.observe(word);
+}
+
 const menuOpen = (flag) => {
   $('topbar').classList.toggle('open', flag);
   $('menu').setAttribute('aria-expanded', flag);
