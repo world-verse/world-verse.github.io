@@ -61,6 +61,10 @@
   gap:.26em clamp(14px,1.6vw,32px);
   font-weight:530;
 }
+.authors a:is(:hover,:focus-visible,:active){
+  text-decoration:underline var(--hot);
+  text-underline-offset:.16em;
+}
 .byline-block sup,.equal-mark{color:#ffba87}
 .byline-block sup{line-height:0;vertical-align:super}
 .roles sup,.affiliations sup{margin-left:0}
