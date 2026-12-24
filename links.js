@@ -3,8 +3,8 @@ const resources = {
   arxiv: 'https://arxiv.org/abs/2612.39578',
   pdf: 'assets/WorldVerse.pdf',
   github: 'https://github.com/YuxueYang1204/WorldVerse',
-  huggingface: '',
-  modelscope: '',
+  huggingface: 'https://huggingface.co/Yuppie1204/WorldVerse',
+  modelscope: 'https://modelscope.cn/models/Yuppie1204/WorldVerse',
   bilibili: 'https://www.bilibili.com/video/BV1puUXzoEcJ',
   youtube: 'https://youtu.be/TS6JEPuj6jw',
 };
